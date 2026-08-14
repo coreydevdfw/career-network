@@ -5,16 +5,11 @@
   <title>Career Training Navigator</title>
   <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
 
-  <!-- Mapbox GL JS -->
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet" />
   <script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
 
   <style>
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-    }
+    body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
 
     #map {
       position: absolute;
@@ -30,9 +25,9 @@
       right: 0;
       width: 350px;
       height: 100%;
-      background: #ffffff;
+      background: #fff;
       overflow-y: auto;
-      box-shadow: -3px 0 10px rgba(0, 0, 0, 0.2);
+      box-shadow: -3px 0 10px rgba(0,0,0,0.2);
       padding: 20px;
       display: none;
     }
@@ -44,269 +39,22 @@
       margin-bottom: 15px;
     }
 
-    .tile h3 {
-      margin: 0 0 10px;
-      font-size: 18px;
-    }
-
-    .tile p {
-      margin: 4px 0;
-      font-size: 14px;
-    }
-
-    .tile a {
-      color: #007bff;
-      text-decoration: none;
-    }
-
-    .tile a:hover {
-      text-decoration: underline;
-    }
+    .tile h3 { margin: 0 0 10px; }
+    .tile p { margin: 4px 0; }
   </style>
 </head>
 
 <body>
-  <div id="map"></div>
-  <div id="sidebar"></div>
 
-  <script>
-    // Replace with your PUBLIC Mapbox token
-    mapboxgl.accessToken = 'YOUR_PUBLIC_MAPBOX_TOKEN';
+<div id="map"></div>
+<div id="sidebar"></div>
 
-    // Example dataset (replace with your real statewide provider data)
-    const providers = [
-      {
-        provider: "Dallas College – Brookhaven",
-        program: "HVAC Technician Apprenticeship",
-        sector: "Trades",
-        funding: "State-funded",
-        lat: 32.9243,
-        lon: -96.8610,
-        duration_months: 12,
-        wage_start: 18.50,
-        wage_end: 26.00,
-        contact: "https://example.com/apply"
-      },
-      {
-        provider: "Baylor Scott & White",
-        program: "Medical Assistant Apprenticeship",
-        sector: "Healthcare",
-        funding: "Employer-paid",
-        lat: 32.7520,
-        lon: -96.8250,
-        duration_months: 14,
-        wage_start: 17.00,
-        wage_end: 24.00,
-        contact: "https://example.com/apply"
-      }
-    ];
+<script>
+mapboxgl.accessToken = 'YOUR_PUBLIC_MAPBOX_TOKEN';
 
-    const sectorColors = {
-      "Tech": "#007bff",
-      "Healthcare": "#28a745",
-      "Trades": "#ff9800",
-      "Logistics": "#9c27b0",
-      "Data": "#673ab7"
-    };
-
-    const map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/mapbox/streets-v12',
-      center: [-96.7970, 32.7767],
-      zoom: 10
-    });
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          map.flyTo({
-            center: [pos.coords.longitude, pos.coords.latitude],
-            zoom: 11
-          });
-        },
-        () => console.log("GPS unavailable")
-      );
-    }
-
-    map.on('load', () => {
-      providers.forEach(p => {
-        const el = document.createElement('div');
-        el.style.width = '18px';
-        el.style.height = '18px';
-        el.style.borderRadius = '50%';
-        el.style.background = sectorColors[p.sector] || '#333';
-        el.style.cursor = 'pointer';
-
-        const marker = new mapboxgl.Marker(el)
-          .setLngLat([p.lon, p.lat])
-          .addTo(map);
-
-        marker.getElement().addEventListener('click', () => {
-          showTile(p);
-          map.flyTo({ center: [p.lon, p.lat], zoom: 13 });
-        });
-      });
-    });
-
-    function showTile(p) {
-      const sidebar = document.getElementById('sidebar');
-      sidebar.style.display = 'block';
-
-      sidebar.innerHTML = `
-        <div class="tile">
-          <h3>${p.program}</h3>
-          <p><strong>Provider:</strong> ${p.provider}</p>
-          <p><strong>Sector:</strong> ${p.sector}</p>
-          <p><strong>Funding:</strong> ${p.funding}</p>
-          <p><strong>Duration:</strong> ${p.duration_months} months</p>
-          <p><strong>Wages:</strong> $${p.wage_start} → $${p.wage_end}</p>
-          <p><a href="${p.contact}" target="_blank">Apply / Learn More</a></p>
-        </div>
-      `;
-    }
-  </script>
-</body>
-</html>
-      display: none; /* hidden until a tile is shown */
-    }
-
-    .tile {
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 15px;
-      margin-bottom: 15px;
-    }
-
-    .tile h3 {
-      margin: 0 0 10px;
-      font-size: 18px;
-    }
-
-    .tile p {
-      margin: 4px 0;
-      font-size: 14px;
-    }
-
-    .tile a {
-      color: #007bff;
-      text-decoration: none;
-    }
-
-    .tile a:hover {
-      text-decoration: underline;
-    }
-  </style>
-</head>
-
-<body>
-  <div id="map"></div>
-  <div id="sidebar"></div>
-
-  <script>
-    // TODO: replace with your PUBLIC Mapbox token (not secret)
-    mapboxgl.accessToken = 'pk.eyJ1IjoiY29yZXlkZXZkZnciLCJhIjoiY21xaHF1NDgzMDAyNDJycHRtZmV5N3hobiJ9.zyCFzjjURU7lmhd7Tx49jw';
-
-    // Example dataset – replace with your geocoded statewide provider data
-    const providers = [
-      {
-        provider: "Dallas College – Brookhaven",
-        program: "HVAC Technician Apprenticeship",
-        sector: "Trades",
-        funding: "State-funded",
-        lat: 32.9243,
-        lon: -96.8610,
-        duration_months: 12,
-        wage_start: 18.50,
-        wage_end: 26.00,
-        contact: "https://example.com/apply"
-      },
-      {
-        provider: "Baylor Scott & White",
-        program: "Medical Assistant Apprenticeship",
-        sector: "Healthcare",
-        funding: "Employer-paid",
-        lat: 32.7520,
-        lon: -96.8250,
-        duration_months: 14,
-        wage_start: 17.00,
-        wage_end: 24.00,
-        contact: "https://example.com/apply"
-      }
-    ];
-
-    // Sector color coding
-    const sectorColors = {
-      "Tech": "#007bff",
-      "Healthcare": "#28a745",
-      "Trades": "#ff9800",
-      "Logistics": "#9c27b0",
-      "Data": "#673ab7"
-    };
-
-    // Initialize map
-    const map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/mapbox/streets-v12',
-      center: [-96.7970, 32.7767], // Dallas fallback
-      zoom: 10
-    });
-
-    // Try to center on user location
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          map.flyTo({
-            center: [pos.coords.longitude, pos.coords.latitude],
-            zoom: 11
-          });
-        },
-        () => {
-          console.log("GPS unavailable, using default center.");
-        }
-      );
-    }
-
-    // Add provider markers when map loads
-    map.on('load', () => {
-      providers.forEach(p => {
-        const el = document.createElement('div');
-        el.style.width = '18px';
-        el.style.height = '18px';
-        el.style.borderRadius = '50%';
-        el.style.background = sectorColors[p.sector] || '#333';
-        el.style.cursor = 'pointer';
-
-        const marker = new mapboxgl.Marker(el)
-          .setLngLat([p.lon, p.lat])
-          .addTo(map);
-
-        marker.getElement().addEventListener('click', () => {
-          showTile(p);
-          map.flyTo({ center: [p.lon, p.lat], zoom: 13 });
-        });
-      });
-    });
-
-    // Show program tile in sidebar
-    function showTile(p) {
-      const sidebar = document.getElementById('sidebar');
-      sidebar.style.display = 'block';
-
-      sidebar.innerHTML = `
-        <div class="tile">
-          <h3>${p.program}</h3>
-          <p><strong>Provider:</strong> ${p.provider}</p>
-          <p><strong>Sector:</strong> ${p.sector}</p>
-          <p><strong>Funding:</strong> ${p.funding}</p>
-          <p><strong>Duration:</strong> ${p.duration_months} months</p>
-          <p><strong>Wages:</strong> $${p.wage_start} → $${p.wage_end}</p>
-          <p><a href="${p.contact}" target="_blank">Apply / Learn More</a></p>
-        </div>
-      `;
-    }
-  </script>
-</body>
-</html>
+// Example data
+const providers = [
+  {
     provider: "Dallas College – Brookhaven",
     program: "HVAC Technician Apprenticeship",
     sector: "Trades",
@@ -370,38 +118,6 @@ map.on('load', () => {
       .setLngLat([p.lon, p.lat])
       .addTo(map);
 
-mapboxgl.accessToken = 'YOUR_PUBLIC_MAPBOX_TOKEN';
-
-const map = new mapboxgl.Map({
-  container: 'map',
-  style: 'mapbox://styles/mapbox/streets-v12',
-  center: [-96.7970, 32.7767],
-  zoom: 10
-});
-
-navigator.geolocation.getCurrentPosition(
-  pos => {
-    map.flyTo({
-      center: [pos.coords.longitude, pos.coords.latitude],
-      zoom: 11
-    });
-  },
-  () => console.log("GPS unavailable")
-);
-
-map.on('load', () => {
-  providers.forEach(p => {
-    const el = document.createElement('div');
-    el.style.width = '18px';
-    el.style.height = '18px';
-    el.style.borderRadius = '50%';
-    el.style.background = sectorColors[p.sector] || '#333';
-    el.style.cursor = 'pointer';
-
-    const marker = new mapboxgl.Marker(el)
-      .setLngLat([p.lon, p.lat])
-      .addTo(map);
-
     marker.getElement().addEventListener('click', () => {
       showTile(p);
       map.flyTo({ center: [p.lon, p.lat], zoom: 13 });
@@ -426,5 +142,6 @@ function showTile(p) {
   `;
 }
 </script>
+
 </body>
 </html>

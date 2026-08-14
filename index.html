@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Career Training Navigator</title>
+<meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.css" rel="stylesheet" />
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.1.2/mapbox-gl.js"></script>
+
+<style>
+  body { margin:0; padding:0; font-family:Arial, sans-serif; }
+  #map { position:absolute; top:0; bottom:0; width:100%; }
+  #sidebar {
+    position:absolute;
+    top:0;
+    right:0;
+    width:350px;
+    height:100%;
+    background:#fff;
+    overflow-y:auto;
+    box-shadow:-3px 0 10px rgba(0,0,0,0.2);
+    padding:20px;
+    display:none;
+  }
+  .tile {
+    border:1px solid #ddd;
+    border-radius:8px;
+    padding:15px;
+    margin-bottom:15px;
+  }
+  .tile h3 { margin:0 0 10px; }
+  .tile p { margin:4px 0; }
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+<div id="sidebar"></div>
+
+<script>
+mapboxgl.accessToken = 'pk.eyJ1IjoiY29yZXlkZXZkZnciLCJhIjoiY21xaHF1NDgzMDAyNDJycHRtZmV5N3hobiJ9.zyCFzjjURU7lmhd7Tx49jw';
+
+const providers = [
+  {
+    provider: "Dallas College – Brookhaven",
+    program: "HVAC Technician Apprenticeship",
+    sector: "Trades",
+    funding: "State-funded",
+    lat: 32.9243,
+    lon: -96.8610,
+    duration_months: 12,
+    wage_start: 18.50,
+    wage_end: 26.00,
+    contact: "https://example.com/apply"
+  },
+  {
+    provider: "Baylor Scott & White",
+    program: "Medical Assistant Apprenticeship",
+    sector: "Healthcare",
+    funding: "Employer-paid",
+    lat: 32.7520,
+    lon: -96.8250,
+    duration_months: 14,
+    wage_start: 17.00,
+    wage_end: 24.00,
+    contact: "https://example.com/apply"
+  }
+];
+
+const sectorColors = {
+  "Tech": "#007bff",
+  "Healthcare": "#28a745",
+  "Trades": "#ff9800",
+  "Logistics": "#9c27b0",
+  "Data": "#673ab7"
+};
+
+const map = new mapboxgl.Map({
+  container: 'map',
+  style: 'mapbox://styles/mapbox/streets-v12',
+  center: [-96.7970, 32.7767],
+  zoom: 10
+});
+
+navigator.geolocation.getCurrentPosition(
+  pos => {
+    map.flyTo({
+      center: [pos.coords.longitude, pos.coords.latitude],
+      zoom: 11
+    });
+  },
+  () => console.log("GPS unavailable")
+);
+
+map.on('load', () => {
+  providers.forEach(p => {
+    const el = document.createElement('div');
+    el.style.width = '18px';
+    el.style.height = '18px';
+    el.style.borderRadius = '50%';
+    el.style.background = sectorColors[p.sector] || '#333';
+    el.style.cursor = 'pointer';
+
+    const marker = new mapboxgl.Marker(el)
+      .setLngLat([p.lon, p.lat])
+      .addTo(map);
+
+    marker.getElement().addEventListener('click', () => {
+      showTile(p);
+      map.flyTo({ center: [p.lon, p.lat], zoom: 13 });
+    });
+  });
+});
+
+function showTile(p) {
+  const sidebar = document.getElementById('sidebar');
+  sidebar.style.display = 'block';
+
+  sidebar.innerHTML = `
+    <div class="tile">
+      <h3>${p.program}</h3>
+      <p><strong>Provider:</strong> ${p.provider}</p>
+      <p><strong>Sector:</strong> ${p.sector}</p>
+      <p><strong>Funding:</strong> ${p.funding}</p>
+      <p><strong>Duration:</strong> ${p.duration_months} months</p>
+      <p><strong>Wages:</strong> $${p.wage_start} → $${p.wage_end}</p>
+      <p><a href="${p.contact}" target="_blank">Apply / Learn More</a></p>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
